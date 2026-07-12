@@ -17,8 +17,18 @@ Main areas:
 - `ai-quant-cli/`: Python CLI that parses A-share annual-report PDFs into structured financials; Claude Code itself performs the risk analysis (no LLM API in code), then scripts render charts and a single-page HTML investment report.
 - `github-secret-auditor/`: OpenClaw Skill with no runnable code; it drives Claude Code over ACP to audit and remediate leaked secrets in an authorized GitHub repo, with OpenClaw handling review, commit/push, and the Feishu report.
 - `security-guardian/`: runnable Python-stdlib web console (port 8511, no third-party deps) for pre-release security self-audit of a cloud OpenClaw; it read-only-collects and redacts OpenClaw evidence into a per-run manifest workspace, invokes Claude Code (`claude -p`) to analyze it and return JSON findings, then writes reports and a go/no-go decision — detection only, never auto-remediates production.
+- `claude-code/`: Course materials for Claude Code deep practice (chapters 16-17), including multi-file collaboration and terminal-level refactoring examples.
 
 No Cursor rules, `.cursorrules`, or GitHub Copilot instruction file are present at repository root.
+
+## Project-specific CLAUDE.md files
+
+Several subprojects have their own CLAUDE.md files with detailed, project-specific guidance:
+- `ai-quant-cli/CLAUDE.md` — DAG architecture, data contracts, and layer-specific guidance
+- `github-secret-auditor/CLAUDE.md` — OpenClaw Skill contract and ACP integration details
+- `security-guardian/CLAUDE.md` — Security audit flow and Claude Code integration specifics
+
+When working in these directories, consult both this file and the project-specific CLAUDE.md for complete context.
 
 ## Common commands
 
@@ -197,11 +207,11 @@ pip install -r requirements.txt
 python scripts/run_pipeline.py        # parse → figures → L4 analysis gate → HTML report
 ```
 
-L4 risk analysis (`analysis/findings_<code>.json`) is produced by Claude Code itself, not by a script; the pipeline gates on it before building the report. See `ai-quant-cli/CLAUDE.md` for the DAG and data contract.
+L4 risk analysis (`analysis/findings_<code>.json`) is produced by Claude Code itself, not by a script; the pipeline gates on it before building the report. See `ai-quant-cli/CLAUDE.md` for the DAG and data contract. Project-specific guidance available in `ai-quant-cli/CLAUDE.md`.
 
 ### GitHub Secret Auditor
 
-No runnable code: this is an OpenClaw Skill driven via ACP, not a local CLI, so there is nothing to `pip install`. See `github-secret-auditor/README.md` and `github-secret-auditor/lesson19-lab.md` for the deploy → ACP handshake → orchestrated audit flow, and `github-secret-auditor/CLAUDE.md` for the Skill contract.
+No runnable code: this is an OpenClaw Skill driven via ACP, not a local CLI, so there is nothing to `pip install`. See `github-secret-auditor/README.md` and `github-secret-auditor/lesson19-lab.md` for the deploy → ACP handshake → orchestrated audit flow, and `github-secret-auditor/CLAUDE.md` for the Skill contract. Project-specific guidance available in `github-secret-auditor/CLAUDE.md`.
 
 ### Security Guardian
 
@@ -218,7 +228,7 @@ curl -X POST http://127.0.0.1:8511/claude-code/analyze-cloud
 curl -X POST http://127.0.0.1:8511/guardian/final-audit
 ```
 
-Python standard library only (no `pip install`). Needs a reachable `claude` CLI (or set `CLAUDE_CODE_COMMAND`); the run calls `claude -p` and refuses to fake a pass (`CC-CALL-FAILED`) if that call fails. Generated run artifacts and `state/` live under `security-guardian/openclaw_security_console/` and are gitignored. See `security-guardian/CLAUDE.md`, `README.md`, and `lesson20-lab.md`.
+Python standard library only (no `pip install`). Needs a reachable `claude` CLI (or set `CLAUDE_CODE_COMMAND`); the run calls `claude -p` and refuses to fake a pass (`CC-CALL-FAILED`) if that call fails. Generated run artifacts and `state/` live under `security-guardian/openclaw_security_console/` and are gitignored. See `security-guardian/CLAUDE.md`, `README.md`, and `lesson20-lab.md`. Project-specific guidance available in `security-guardian/CLAUDE.md`.
 
 ## Architecture notes
 
