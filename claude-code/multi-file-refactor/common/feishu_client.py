@@ -316,6 +316,130 @@ class FeishuClient:
             "records": all_updated_records,
         }
 
+    # ==================== 消息发送操作 ====================
+
+    def send_group_message(
+        self,
+        group_id: str,
+        msg_type: str,
+        content: dict[str, Any],
+    ) -> dict[str, Any]:
+        """发送消息到飞书群。
+
+        Args:
+            group_id: 飞书群的 open_chat_id
+            msg_type: 消息类型，如 "text", "post", "image", "interactive" 等
+            content: 消息内容，格式根据 msg_type 不同而不同
+
+        Returns:
+            发送结果，包含 message_id
+
+        Raises:
+            FeishuClientError: 发送失败
+
+        示例：
+            # 发送文本消息
+            client.send_group_message(
+                group_id="oc_xxxxxxxxxxxxx",
+                msg_type="text",
+                content={"text": "Hello, World!"}
+            )
+
+            # 发送富文本消息
+            client.send_group_message(
+                group_id="oc_xxxxxxxxxxxxx",
+                msg_type="post",
+                content={
+                    "post": {
+                        "zh_cn": {
+                            "title": "标题",
+                            "content": [
+                                [{"tag": "text", "text": "文本内容"}]
+                            ]
+                        }
+                    }
+                }
+            )
+        """
+        response = self.api_request(
+            f"/open-apis/im/v1/messages/oi{group_id}",
+            method="POST",
+            body={
+                "msg_type": msg_type,
+                "content": json.dumps(content, ensure_ascii=False),
+            },
+        )
+
+        data = response.get("data", {})
+        message_id = str(data.get("message_id") or "")
+        if not message_id:
+            raise FeishuClientError(f"Failed to send message to group {group_id}")
+
+        return {
+            "message_id": message_id,
+            "group_id": group_id,
+            "msg_type": msg_type,
+        }
+
+    def send_group_image_message(
+        self,
+        group_id: str,
+        image_key: str,
+    ) -> dict[str, Any]:
+        """发送图片消息到飞书群。
+
+        Args:
+            group_id: 飞书群的 open_chat_id
+            image_key: 图片的 image_key（需要先通过 upload_image 上传）
+
+        Returns:
+            发送结果，包含 message_id
+
+        Raises:
+            FeishuClientError: 发送失败
+        """
+        return self.send_group_message(
+            group_id=group_id,
+            msg_type="image",
+            content={"image_key": image_key},
+        )
+
+    def upload_image(self, image_path: str | Path) -> str:
+        """上传图片到飞书，获取 image_key。
+
+        Args:
+            image_path: 图片文件路径
+
+        Returns:
+            image_key 字符串
+
+        Raises:
+            FeishuClientError: 上传失败
+        """
+        path = Path(image_path)
+        if not path.exists():
+            raise FeishuClientError(f"Image file does not exist: {path}")
+
+        mime_type = mimetypes.guess_type(path.name)[0] or "image/jpeg"
+        response = self._post_multipart(
+            f"{self.endpoint}/open-apis/im/v1/images",
+            fields={
+                "image_type": "message",
+                "image": path.name,
+            },
+            file_field_name="image",
+            file_name=path.name,
+            file_bytes=path.read_bytes(),
+            content_type=mime_type,
+        )
+
+        data = response.get("data", {})
+        image_key = str(data.get("image_key") or "")
+        if not image_key:
+            raise FeishuClientError(f"Failed to upload image: {path.name}")
+
+        return image_key
+
     # ==================== 附件操作 ====================
 
     def upload_attachment(
