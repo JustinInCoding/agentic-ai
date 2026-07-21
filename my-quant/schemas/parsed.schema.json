@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "parsed/1.0",
+  "title": "Parsed annual report",
+  "type": "object",
+  "required": ["schema_version", "meta", "financials", "quality"],
+  "properties": {
+    "schema_version": { "const": "parsed/1.0" },
+    "meta": {
+      "type": "object",
+      "required": ["code", "name", "year", "currency", "unit", "source_pdf", "sha256"],
+      "properties": {
+        "code":       { "type": "string", "pattern": "^[0-9]{6}$" },
+        "name":       { "type": "string" },
+        "year":       { "type": "integer", "minimum": 1990, "maximum": 2100 },
+        "currency":   { "type": "string", "enum": ["CNY"] },
+        "unit":       { "type": "string", "enum": ["元"] },
+        "source_pdf": { "type": "string" },
+        "sha256":     { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "financials": {
+      "type": "object",
+      "required": ["balance", "income", "cashflow"],
+      "properties": {
+        "balance":  { "type": "object", "additionalProperties": { "type": ["number", "null"] } },
+        "income":   { "type": "object", "additionalProperties": { "type": ["number", "null"] } },
+        "cashflow": { "type": "object", "additionalProperties": { "type": ["number", "null"] } }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "required": ["coverage", "tie_out_errors", "ocr_pages"],
+      "properties": {
+        "coverage":       { "type": "number", "minimum": 0, "maximum": 1 },
+        "tie_out_errors": { "type": "array", "items": { "type": "string" } },
+        "ocr_pages":      { "type": "array", "items": { "type": "integer" } }
+      }
+    }
+  }
+}

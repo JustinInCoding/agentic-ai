@@ -1,0 +1,104 @@
+{
+  "schema_version": "findings/1.0",
+  "code": "002594",
+  "as_of": "2026-07-21",
+  "inputs": {
+    "years": [2024, 2025],
+    "parsed_files": [
+      "data/parsed/002594_2024.json",
+      "data/parsed/002594_2025.json"
+    ]
+  },
+  "thesis": "比亚迪2025年总资产同比+12.8%，延续稳健扩张；营收微增(+3.5%)净利润同比-18.9%，受行业价格战影响盈利阶段性承压；经营现金流仍保持大额净流入，净现比优异；存货备货积极应对需求复苏，有息负债增速较快但整体规模仍可控，产能投入持续支撑中长期新能源布局。",
+  "risks": [
+    {
+      "id": "R1",
+      "level": "medium",
+      "topic": "盈利短期承压，净利润同比下滑明显",
+      "evidence_refs": [
+        "income.net_profit(2024)",
+        "income.net_profit(2025)",
+        "income.operating_profit(2024)",
+        "income.operating_profit(2025)"
+      ],
+      "explanation": "2025年净利润337.6亿元，较2024年415.9亿元同比下降18.9%，主要受行业价格战影响毛利率承压。若需求复苏不及预期，盈利修复可能慢于预期。",
+      "watch_items": [
+        "毛利率修复节奏",
+        "产品均价变化"
+      ]
+    },
+    {
+      "id": "R2",
+      "level": "medium",
+      "topic": "有息负债增速快于资产扩张",
+      "evidence_refs": [
+        "balance.total_assets(2024)",
+        "balance.total_assets(2025)",
+        "balance.short_term_borrow(2024)",
+        "balance.short_term_borrow(2025)",
+        "balance.long_term_borrow(2024)",
+        "balance.long_term_borrow(2025)"
+      ],
+      "explanation": "2025年末有息负债（短期+长期借款）合计约601亿元，较2024年末约446亿元增长+34.7%，快于总资产12.8%的增速。未来若行业景气度下行，利息负担可能逐步抬升。",
+      "watch_items": [
+        "后续有息负债增速",
+        "经营性现金流对利息的覆盖"
+      ]
+    }
+  ],
+  "strengths": [
+    {
+      "id": "S1",
+      "level": "high",
+      "topic": "经营现金流质量优异，净现比持续大于1",
+      "evidence_refs": [
+        "income.net_profit(2025)",
+        "cashflow.cfo(2025)"
+      ],
+      "explanation": "2025年经营现金流净额约591.3亿元，对应净利润337.6亿元，净现比达1.75，连续多年保持在1以上，说明净利润现金含量高，盈利质量扎实。"
+    },
+    {
+      "id": "S2",
+      "level": "high",
+      "topic": "固定资产持续大额投入支撑中长期产能",
+      "evidence_refs": [
+        "balance.fixed_assets(2024)",
+        "balance.fixed_assets(2025)",
+        "cashflow.capex(2025)"
+      ],
+      "explanation": "2025年末固定资产账面价值约2925亿元，占总资产比例约33%，全年资本开支约1568亿元，继续高强度投入产能建设，为新能源汽车和产业链扩张做好准备。"
+    },
+    {
+      "id": "S3",
+      "level": "medium",
+      "topic": "存货备货积极应对需求复苏，占比略有提升",
+      "evidence_refs": [
+        "balance.inventory(2024)",
+        "balance.inventory(2025)",
+        "balance.total_assets(2024)",
+        "balance.total_assets(2025)"
+      ],
+      "explanation": "存货从1384亿元增长至1765亿元，占总资产比例从17.7%提升至20.0%，主动前置备货应对预期中的需求复苏，若需求回暖可快速交付。"
+    },
+    {
+      "id": "S4",
+      "level": "low",
+      "topic": "商誉规模极小，减值风险低",
+      "evidence_refs": [
+        "balance.goodwill(2025)",
+        "balance.total_assets(2025)"
+      ],
+      "explanation": "商誉仅约44亿元，占总资产比例不到0.5%，即使发生减值对整体报表影响有限，风险整体可控。"
+    }
+  ],
+  "kpi_view": {
+    "roe_trend": "ROE从~6.0%回落至~5.0%，主要受净利润下滑影响，符合行业周期特征",
+    "cash_quality": "净现比1.75，现金质量优异",
+    "leverage": "总资产负债率约70.7%，有息负债占总资产约6.8%，杠杆水平整体可控"
+  },
+  "confidence": 0.88,
+  "unresolved_questions": [
+    "部分细分行业毛利率变化需要更长时间观察",
+    "新车产品周期对营收利润拉动有待跟踪"
+  ]
+}

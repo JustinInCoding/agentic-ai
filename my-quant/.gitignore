@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# 运行时产物（可复现，不入库）
+data/parsed/
+figures/
+reports/
+
+# analysis/ 是 Claude 手写的 findings：默认入库以便复现报告；
+# 如需忽略请自行取消下一行注释：
+# analysis/
+
+.pytest_cache/
+*.egg-info/

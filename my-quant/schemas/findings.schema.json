@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "findings/1.0",
+  "title": "L4 findings produced by Claude Code",
+  "type": "object",
+  "required": ["schema_version", "code", "as_of", "inputs", "thesis", "risks", "strengths", "kpi_view", "confidence"],
+  "properties": {
+    "schema_version": { "const": "findings/1.0" },
+    "code":  { "type": "string", "pattern": "^[0-9]{6}$" },
+    "as_of": { "type": "string", "format": "date" },
+    "inputs": {
+      "type": "object",
+      "required": ["years", "parsed_files"],
+      "properties": {
+        "years":        { "type": "array", "items": { "type": "integer" }, "minItems": 1 },
+        "parsed_files": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      }
+    },
+    "thesis": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "risks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "strengths": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "kpi_view": {
+      "type": "object",
+      "properties": {
+        "roe_trend":    { "type": "string" },
+        "cash_quality": { "type": "string" },
+        "leverage":     { "type": "string" }
+      }
+    },
+    "figure_captions": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "confidence":            { "type": "number", "minimum": 0, "maximum": 1 },
+    "unresolved_questions":  { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["id", "level", "topic", "evidence_refs", "explanation"],
+      "properties": {
+        "id":            { "type": "string", "pattern": "^[RS][0-9]+$" },
+        "level":         { "type": "string", "enum": ["high", "medium", "low"] },
+        "topic":         { "type": "string", "minLength": 1 },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "description": "必须至少含一条 parsed.* 字段引用；fig:* 可选"
+          }
+        },
+        "explanation":   { "type": "string", "minLength": 1 },
+        "watch_items":   { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

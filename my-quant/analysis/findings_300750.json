@@ -1,0 +1,126 @@
+{
+  "schema_version": "findings/1.0",
+  "code": "300750",
+  "as_of": "2026-07-21",
+  "inputs": {
+    "years": [2024, 2025],
+    "parsed_files": [
+      "data/parsed/300750_2024.json",
+      "data/parsed/300750_2025.json"
+    ]
+  },
+  "thesis": "宁德时代2025年营收稳健增长17%，归母净利润增速显著跑赢营收，净利率大幅抬升带动ROE继续上行，盈利质量优秀，现金流充沛能够支撑高资本开支，财务杠杆安全。存货大幅前置备货带来短期减值风险，需后续跟踪下游需求释放。",
+  "risks": [
+    {
+      "id": "R1",
+      "level": "medium",
+      "topic": "存货增速显著高于营收增速",
+      "evidence_refs": [
+        "income.revenue(2024)",
+        "income.revenue(2025)",
+        "balance.inventory(2024)",
+        "balance.inventory(2025)"
+      ],
+      "explanation": "2025年存货从598.36亿元增长至945.26亿元，增幅58%，远高于同期营收17%的增速。若下游新能源需求不及预期，存在存货减值风险。",
+      "watch_items": [
+        "2026Q1-Q2存货去化进度",
+        "毛利率变化"
+      ]
+    },
+    {
+      "id": "R2",
+      "level": "low",
+      "topic": "高资本开支持续扩张，需关注产能消化",
+      "evidence_refs": [
+        "cashflow.cash_paid_invest(2024)",
+        "cashflow.cash_paid_invest(2025)",
+        "income.revenue(2024)",
+        "income.revenue(2025)"
+      ],
+      "explanation": "2025年购建长期资产支付现金423.45亿元，较2024年增长36%，继续保持高强度扩张。未来产能释放后若需求增长放缓，产能利用率可能下滑。",
+      "watch_items": [
+        "产能利用率变化",
+        "新增产能投产节奏"
+      ]
+    }
+  ],
+  "strengths": [
+    {
+      "id": "S1",
+      "level": "high",
+      "topic": "营收增长伴随应收增速回落，话语权改善",
+      "evidence_refs": [
+        "income.revenue(2024)",
+        "income.revenue(2025)",
+        "balance.accounts_receivable(2024)",
+        "balance.accounts_receivable(2025)",
+        "balance.receivables_financing(2024)",
+        "balance.receivables_financing(2025)"
+      ],
+      "explanation": "2025年营收增长17%，而应收账款+应收款项融资合计仅增长1.8%，增速远低于营收，说明对下游客户议价能力提升，回款质量改善。"
+    },
+    {
+      "id": "S2",
+      "level": "high",
+      "topic": "净利润现金含量极高，盈利质量扎实",
+      "evidence_refs": [
+        "income.net_profit_attr(2024)",
+        "income.net_profit_attr(2025)",
+        "cashflow.cfo(2024)",
+        "cashflow.cfo(2025)"
+      ],
+      "explanation": "2024-2025年经营活动现金流净额分别为970亿、1332亿，对应净现比（CFO/归母净利润）分别为1.91、1.85，连续两年均远高于1.0，说明净利润转化为现金的能力很强，纸面利润少。"
+    },
+    {
+      "id": "S3",
+      "level": "high",
+      "topic": "ROE持续提升，净利率驱动盈利能力增强",
+      "evidence_refs": [
+        "income.net_profit_attr(2024)",
+        "income.net_profit_attr(2025)",
+        "balance.equity_parent(2024)",
+        "balance.equity_parent(2025)",
+        "income.revenue(2024)",
+        "income.revenue(2025)",
+        "balance.total_assets(2024)",
+        "balance.total_assets(2025)"
+      ],
+      "explanation": "期末ROE从2024年约20.5%提升至2025年约21.4%，仍处于上行通道；净利率从14.0%提升至17.0%，是ROE提升的主要驱动力，资产周转率因资产端快速扩张略有下滑，权益乘数基本稳定，盈利能力随规模效应持续改善。"
+    },
+    {
+      "id": "S4",
+      "level": "medium",
+      "topic": "有息负债占比低，财务安全边际充足",
+      "evidence_refs": [
+        "balance.short_term_borrow(2025)",
+        "balance.long_term_borrow(2025)",
+        "balance.bonds_payable(2025)",
+        "balance.total_assets(2025)"
+      ],
+      "explanation": "2025年末有息负债合计约946亿元，占总资产比例仅约9.7%，资产负债率62%主要为经营性负债，利息压力小，财务政策偏稳健，抗周期能力强。"
+    },
+    {
+      "id": "S5",
+      "level": "medium",
+      "topic": "经营现金流足以覆盖资本开支，自由现金流为正",
+      "evidence_refs": [
+        "cashflow.cfo(2025)",
+        "cashflow.cash_paid_invest(2025)"
+      ],
+      "explanation": "2025年经营现金流净额1332亿元，资本开支423亿元，自由现金流约909亿元，仍保持大额正向，扩张不依赖外部股权融资，对股东回报有支撑。"
+    }
+  ],
+  "kpi_view": {
+    "roe_trend": "ROE从20.5%小幅上行至21.4%，净利率抬升驱动，整体稳健",
+    "cash_quality": "净现比连续两年高于1.8，现金质量优异",
+    "leverage": "总资产负债率平稳（62%），但有息负债占比低，财务风险低"
+  },
+  "figure_captions": {
+    "fig_revenue_trend": "宁德时代2024-2025年营收与归母净利润趋势",
+    "fig_margin_trend": "毛利率、净利率、ROE变化趋势",
+    "fig_cash_vs_profit": "经营现金流与归母净利润对比",
+    "fig_asset_structure": "2025年末资产结构占比"
+  },
+  "confidence": 0.92,
+  "unresolved_questions": []
+}
