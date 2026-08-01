@@ -1,126 +1,1358 @@
 {
-  "schema_version": "findings/1.0",
-  "code": "300750",
-  "as_of": "2026-07-21",
-  "inputs": {
-    "years": [2024, 2025],
-    "parsed_files": [
-      "data/parsed/300750_2024.json",
-      "data/parsed/300750_2025.json"
-    ]
+  "meta": {
+    "code": "300750",
+    "company": "宁德时代新能源科技股份有限公司",
+    "report_year": 2025,
+    "analyst": "claude-code",
+    "parsed_sha256": "46cc4fb1544004dc2557339a36c7fe92a4a5fd85380de12cdab3ed746df8c021",
+    "parsed_version": "0.1.0",
+    "created_at": "2026-08-01",
+    "basis": "仅依据 data/parsed/parsed_300750.json 中三张合并报表（2025 与 2024 两个期间）。所有周转天数均以期末余额计算（只有两期数据，无法取平均余额），故绝对水平会略偏高，但两期同口径可比。折旧摊销、账龄、受限资金、客户/供应商集中度等位于财务附注与管理层讨论章节，不在本次解析范围内，相关缺口一律列入 unresolved。"
   },
-  "thesis": "宁德时代2025年营收稳健增长17%，归母净利润增速显著跑赢营收，净利率大幅抬升带动ROE继续上行，盈利质量优秀，现金流充沛能够支撑高资本开支，财务杠杆安全。存货大幅前置备货带来短期减值风险，需后续跟踪下游需求释放。",
-  "risks": [
+  "findings": [
     {
-      "id": "R1",
-      "level": "medium",
-      "topic": "存货增速显著高于营收增速",
-      "evidence_refs": [
-        "income.revenue(2024)",
-        "income.revenue(2025)",
-        "balance.inventory(2024)",
-        "balance.inventory(2025)"
+      "id": "R-01",
+      "category": "营运资本",
+      "severity": "high",
+      "claim": "存货增速远超收入与成本增速，存货周转天数一年内恶化 30.6 天，是本期最显著的营运资本风险。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "inventories",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 94526239000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "inventories",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 59835533000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "operating_cost",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 312383297000.0,
+          "unit": "元",
+          "page": 116
+        },
+        {
+          "kind": "derived",
+          "metric": "存货周转天数",
+          "formula": "inventories / operating_cost * 365",
+          "period": "2025",
+          "value": 110.45,
+          "unit": "天"
+        },
+        {
+          "kind": "derived",
+          "metric": "存货周转天数",
+          "formula": "inventories / operating_cost * 365",
+          "period": "2024",
+          "value": 79.85,
+          "unit": "天"
+        },
+        {
+          "kind": "item",
+          "std_key": "asset_impairment_loss",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": -8660164000.0,
+          "unit": "元",
+          "page": 117
+        }
       ],
-      "explanation": "2025年存货从598.36亿元增长至945.26亿元，增幅58%，远高于同期营收17%的增速。若下游新能源需求不及预期，存在存货减值风险。",
-      "watch_items": [
-        "2026Q1-Q2存货去化进度",
-        "毛利率变化"
+      "reasoning": "存货由 598.36 亿元增至 945.26 亿元（+57.98%），而同期营业成本仅 +14.21%、营业收入 +17.04%，存货增速是成本增速的 4 倍。周转天数由 79.85 天升至 110.45 天，多占用约 30.6 天的成本对应资金。资产减值损失连续两年维持在 86.60 亿元、84.23 亿元的高位（占本期营业收入 2.04%），说明存货与产能相关资产的减值并非偶发，存货规模跳增会放大后续计提压力。",
+      "counterpoint": "合同负债同期由 278.34 亿元增至 492.33 亿元（+76.88%），增速高于存货，说明备货有在手订单支撑，属于扩产备料而非滞销累积的可能性较大。判断存货是否健康需要账龄与跌价准备明细，不能仅凭总额下结论。",
+      "confidence": "high",
+      "related": [
+        "X-03",
+        "R-04"
       ]
     },
     {
-      "id": "R2",
-      "level": "low",
-      "topic": "高资本开支持续扩张，需关注产能消化",
-      "evidence_refs": [
-        "cashflow.cash_paid_invest(2024)",
-        "cashflow.cash_paid_invest(2025)",
-        "income.revenue(2024)",
-        "income.revenue(2025)"
+      "id": "R-02",
+      "category": "盈利质量",
+      "severity": "high",
+      "claim": "经营现金流大幅高于净利润，但增量的主要来源是对上游的占款扩张而非利润转化：应付周期延长 43.3 天，现金循环周期进一步转负至 -131.7 天。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "net_cash_from_operating",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 133219982000.0,
+          "unit": "元",
+          "page": 120
+        },
+        {
+          "kind": "item",
+          "std_key": "net_profit",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 76786309000.0,
+          "unit": "元",
+          "page": 117
+        },
+        {
+          "kind": "item",
+          "std_key": "notes_payable",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 103276999000.0,
+          "unit": "元",
+          "page": 112
+        },
+        {
+          "kind": "item",
+          "std_key": "notes_payable",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 67356323000.0,
+          "unit": "元",
+          "page": 112
+        },
+        {
+          "kind": "item",
+          "std_key": "accounts_payable",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 160328962000.0,
+          "unit": "元",
+          "page": 112
+        },
+        {
+          "kind": "derived",
+          "metric": "应付周转天数",
+          "formula": "(accounts_payable + notes_payable) / operating_cost * 365",
+          "period": "2025",
+          "value": 308.01,
+          "unit": "天"
+        },
+        {
+          "kind": "derived",
+          "metric": "应付周转天数",
+          "formula": "(accounts_payable + notes_payable) / operating_cost * 365",
+          "period": "2024",
+          "value": 264.67,
+          "unit": "天"
+        },
+        {
+          "kind": "derived",
+          "metric": "现金循环周期",
+          "formula": "accounts_receivable / total_operating_revenue * 365 + inventories / operating_cost * 365 - (accounts_payable + notes_payable) / operating_cost * 365",
+          "period": "2025",
+          "value": -131.74,
+          "unit": "天"
+        },
+        {
+          "kind": "derived",
+          "metric": "现金循环周期",
+          "formula": "accounts_receivable / total_operating_revenue * 365 + inventories / operating_cost * 365 - (accounts_payable + notes_payable) / operating_cost * 365",
+          "period": "2024",
+          "value": -120.16,
+          "unit": "天"
+        }
       ],
-      "explanation": "2025年购建长期资产支付现金423.45亿元，较2024年增长36%，继续保持高强度扩张。未来产能释放后若需求增长放缓，产能利用率可能下滑。",
-      "watch_items": [
-        "产能利用率变化",
-        "新增产能投产节奏"
+      "reasoning": "经营现金流净额 1332.20 亿元，是净利润 767.86 亿元的 1.73 倍，差额 564.34 亿元。按科目拆解：经营性负债本期净增约 1068.66 亿元（应付票据 +359.21、应付账款 +293.52、合同负债 +213.99、预计负债 +133.97、应付职工薪酬 +44.58、应交税费 +23.39 亿元），经营性资产净增约 464.18 亿元占用现金（存货 +346.91、应收账款 +122.68、预付款项 +83.13、应收票据 +12.50，应收款项融资 -101.04 亿元为回流），营运资本净贡献约 +604 亿元；再加回资产减值 86.60 亿元与信用减值 4.19 亿元，已足以覆盖并超过全部差额。也就是说，现金流的超额部分由营运资本扩张与非现金减值构成，而非经营利润本身的现金含量更高。应付票据单项 +53.33%，是负债端最大增量。",
+      "counterpoint": "该模式反映的是对上游的强议价能力，短期内是真实的资金来源，且经营现金流/营业收入由 26.79% 提升至 31.44%、自由现金流达 908.75 亿元，绝对水平非常健康。风险在于不可持续性：付款周期已达 308 天，进一步延长的空间有限，一旦停止延长，经营现金流增速将显著回落至接近利润增速。",
+      "confidence": "high",
+      "related": [
+        "X-01",
+        "X-05"
+      ]
+    },
+    {
+      "id": "R-03",
+      "category": "盈利质量",
+      "severity": "medium",
+      "claim": "约 29.6% 的税前利润来自政府补助、权益法投资收益与净利息收入等非核心经营来源。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "other_income",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 10600477000.0,
+          "unit": "元",
+          "page": 116
+        },
+        {
+          "kind": "item",
+          "std_key": "investment_income",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 7970552000.0,
+          "unit": "元",
+          "page": 116
+        },
+        {
+          "kind": "item",
+          "std_key": "investment_income_from_associates",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 7353106000.0,
+          "unit": "元",
+          "page": 116
+        },
+        {
+          "kind": "item",
+          "std_key": "finance_expenses",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": -7939863000.0,
+          "unit": "元",
+          "page": 116
+        },
+        {
+          "kind": "item",
+          "std_key": "total_profit",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 89526545000.0,
+          "unit": "元",
+          "page": 117
+        },
+        {
+          "kind": "derived",
+          "metric": "非核心来源占税前利润",
+          "formula": "(other_income + investment_income - finance_expenses) / total_profit * 100",
+          "period": "2025",
+          "value": 29.61,
+          "unit": "%"
+        },
+        {
+          "kind": "derived",
+          "metric": "非核心来源占税前利润",
+          "formula": "(other_income + investment_income - finance_expenses) / total_profit * 100",
+          "period": "2024",
+          "value": 28.63,
+          "unit": "%"
+        }
+      ],
+      "reasoning": "其他收益 106.00 亿元（以政府补助为主）、投资收益 79.71 亿元（其中对联营与合营企业的权益法收益 73.53 亿元，占 92.2%）、财务费用为 -79.40 亿元（净利息收益，利息收入 105.95 亿元大于利息费用 27.34 亿元），三项合计 265.11 亿元，占利润总额 895.27 亿元的 29.61%。其中权益法收益与净利息收入不产生对应的经营现金流入，政府补助也具有政策依赖性。上年同口径为 28.63%，结构稳定但占比一直不低。同时毛利率由 24.44% 升至 26.27%、净利率由 14.92% 升至 18.12%，净利率提升 3.20 个百分点明显快于毛利率提升 1.82 个百分点，差额部分正来自上述非核心项与规模效应下的费用摊薄。",
+      "counterpoint": "净利息收入源于 3335.13 亿元货币资金与 2728.50 亿元净现金，是资产负债表实力的自然结果，可持续性较强；权益法收益来自上游资源与产能合营体，与主业相关而非纯财务投资。因此这部分利润不宜简单视为“低质量”，但对政策补助的敏感性需要单独跟踪。",
+      "confidence": "high",
+      "related": [
+        "R-11"
+      ]
+    },
+    {
+      "id": "R-04",
+      "category": "资本开支",
+      "severity": "medium",
+      "claim": "在建工程规模持平而固定资产大增 30%，显示本期大批在建项目转固，资产扩张速度快于收入增长，资产周转率与未来折旧压力双向承压。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "capital_expenditure",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 42344558000.0,
+          "unit": "元",
+          "page": 120
+        },
+        {
+          "kind": "item",
+          "std_key": "capital_expenditure",
+          "statement": "cash_flow",
+          "period": "2024",
+          "value": 31179943000.0,
+          "unit": "元",
+          "page": 120
+        },
+        {
+          "kind": "item",
+          "std_key": "fixed_assets",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 146400592000.0,
+          "unit": "元",
+          "page": 112
+        },
+        {
+          "kind": "item",
+          "std_key": "fixed_assets",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 112589053000.0,
+          "unit": "元",
+          "page": 112
+        },
+        {
+          "kind": "item",
+          "std_key": "construction_in_progress",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 29733108000.0,
+          "unit": "元",
+          "page": 112
+        },
+        {
+          "kind": "item",
+          "std_key": "construction_in_progress",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 29754703000.0,
+          "unit": "元",
+          "page": 112
+        },
+        {
+          "kind": "derived",
+          "metric": "固定资产周转率",
+          "formula": "total_operating_revenue / fixed_assets",
+          "period": "2025",
+          "value": 2.89,
+          "unit": "倍"
+        },
+        {
+          "kind": "derived",
+          "metric": "固定资产周转率",
+          "formula": "total_operating_revenue / fixed_assets",
+          "period": "2024",
+          "value": 3.22,
+          "unit": "倍"
+        },
+        {
+          "kind": "derived",
+          "metric": "总资产周转率",
+          "formula": "total_operating_revenue / total_assets",
+          "period": "2025",
+          "value": 0.43,
+          "unit": "倍"
+        },
+        {
+          "kind": "derived",
+          "metric": "资本开支占营业收入",
+          "formula": "capital_expenditure / total_operating_revenue * 100",
+          "period": "2025",
+          "value": 9.99,
+          "unit": "%"
+        }
+      ],
+      "reasoning": "购建固定资产、无形资产和其他长期资产支付的现金 423.45 亿元，同比 +35.81%，占营业收入 9.99%（上年 8.61%）。固定资产由 1125.89 亿元增至 1464.01 亿元（+30.03%），而在建工程几乎不变（297.55 → 297.33 亿元，-0.07%），说明本期新增资本开支基本被同步转固消化，产能已进入投产阶段。收入仅 +17.04%，明显慢于固定资产 +30.03% 与总资产 +23.92%，固定资产周转率由 3.22 降至 2.89（-10.2%）、总资产周转率由 0.46 降至 0.43。转固意味着折旧从此计入成本，若产能利用率跟不上，将直接压缩毛利率。",
+      "counterpoint": "资本开支占经营现金流仅 31.79%（上年 32.15%），扣除资本开支后自由现金流仍有 908.75 亿元，扩张完全由内生现金覆盖，不存在融资压力。周转率下降在产能投放年份属正常现象，需观察后续年度收入能否追上。",
+      "confidence": "high",
+      "related": [
+        "R-01"
+      ]
+    },
+    {
+      "id": "R-05",
+      "category": "杠杆与流动性",
+      "severity": "medium",
+      "claim": "资产负债表货币资金比现金流量表期末现金及现金等价物多出 335.83 亿元，占货币资金 10.07%，这部分资金很可能受限，直接影响真实可动用流动性的判断。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "cash_and_equivalents",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 333512927000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "cash_at_end",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 299929741000.0,
+          "unit": "元",
+          "page": 121
+        },
+        {
+          "kind": "derived",
+          "metric": "货币资金与现金等价物差额",
+          "formula": "cash_and_equivalents - cash_at_end",
+          "period": "2025",
+          "value": 33583186000,
+          "unit": "元"
+        },
+        {
+          "kind": "derived",
+          "metric": "货币资金与现金等价物差额",
+          "formula": "cash_and_equivalents - cash_at_end",
+          "period": "2024",
+          "value": 33352259000,
+          "unit": "元"
+        }
+      ],
+      "reasoning": "货币资金 3335.13 亿元，而现金流量表期末现金及现金等价物余额 2999.30 亿元，差额 335.83 亿元。上年同一差额为 333.52 亿元（占比 10.99%），两年绝对额与比例都很稳定，说明这是结构性差异而非偶发。按会计准则，两者差异通常来自不能随时支取的受限资金——本公司应付票据高达 1032.77 亿元，票据保证金与保函押金是最可能的构成。分析可动用资金时应以 2999.30 亿元为准，而非 3335.13 亿元。",
+      "counterpoint": "即便全额扣除该差额，净现金仍达 2392.67 亿元量级，偿债能力不受实质影响；该发现的意义主要在于口径准确性，而非风险本身。",
+      "confidence": "medium",
+      "related": [
+        "X-06",
+        "R-02"
+      ]
+    },
+    {
+      "id": "R-06",
+      "category": "营运资本",
+      "severity": "medium",
+      "claim": "广义应收（应收账款+应收票据+应收款项融资）仅增长 2.90%，远低于收入增速 17.04%，表面改善的背后是结算方式向票据与终止确认迁移，需确认是否存在保理或证券化出表。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "accounts_receivable",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 76403264000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "accounts_receivable",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 64135510000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "receivables_financing",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 43205292000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "receivables_financing",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 53309701000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "gain_on_derecognition_amortized_cost_assets",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": -37696000.0,
+          "unit": "元",
+          "page": 116
+        },
+        {
+          "kind": "derived",
+          "metric": "广义应收周转天数",
+          "formula": "(accounts_receivable + notes_receivable + receivables_financing) / total_operating_revenue * 365",
+          "period": "2025",
+          "value": 104.23,
+          "unit": "天"
+        },
+        {
+          "kind": "derived",
+          "metric": "广义应收周转天数",
+          "formula": "(accounts_receivable + notes_receivable + receivables_financing) / total_operating_revenue * 365",
+          "period": "2024",
+          "value": 118.55,
+          "unit": "天"
+        },
+        {
+          "kind": "derived",
+          "metric": "应收账款周转天数",
+          "formula": "accounts_receivable / total_operating_revenue * 365",
+          "period": "2025",
+          "value": 65.82,
+          "unit": "天"
+        }
+      ],
+      "reasoning": "单看应收账款 764.03 亿元（+19.13%），增速略快于收入 +17.04%，周转天数由 64.66 天微升至 65.82 天，属温和变化。但把票据类计入后：应收款项融资由 533.10 亿元降至 432.05 亿元（-18.95%），应收票据由 1.30 亿元增至 13.80 亿元，广义应收合计 1209.89 亿元仅增 2.90%，广义周转天数由 118.55 天降至 104.23 天。应收款项融资按公允价值计量、以贴现或背书转让为持有目的，其余额下降通常意味着票据被更多地贴现或背书出去；利润表存在“以摊余成本计量的金融资产终止确认收益”-0.38 亿元（上年 -3.97 亿元），证明确有金融资产终止确认行为发生。因此广义应收的改善需要确认有多少来自真实回款、多少来自出表操作。",
+      "counterpoint": "终止确认收益金额很小（-0.38 亿元），若存在大规模无追索权保理，通常会伴随更显著的贴现损失，因此出表规模可能有限；应收款项融资下降也可能只是客户结算方式变化。",
+      "confidence": "medium",
+      "related": [
+        "X-02"
+      ]
+    },
+    {
+      "id": "R-07",
+      "category": "会计政策与估计",
+      "severity": "medium",
+      "claim": "预计负债 853.24 亿元，相当于营业收入的 20.14%，属于高度依赖会计估计的科目，估计口径变化会直接放大或缩小利润。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "provisions",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 85324358000.0,
+          "unit": "元",
+          "page": 113
+        },
+        {
+          "kind": "item",
+          "std_key": "provisions",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 71926943000.0,
+          "unit": "元",
+          "page": 113
+        },
+        {
+          "kind": "derived",
+          "metric": "预计负债占营业收入",
+          "formula": "provisions / total_operating_revenue * 100",
+          "period": "2025",
+          "value": 20.14,
+          "unit": "%"
+        },
+        {
+          "kind": "derived",
+          "metric": "预计负债占营业收入",
+          "formula": "provisions / total_operating_revenue * 100",
+          "period": "2024",
+          "value": 19.87,
+          "unit": "%"
+        },
+        {
+          "kind": "item",
+          "std_key": "deferred_tax_assets",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 28170283000.0,
+          "unit": "元",
+          "page": 112
+        }
+      ],
+      "reasoning": "预计负债由 719.27 亿元增至 853.24 亿元（+18.63%），占营业收入比例 19.87% → 20.14%，与收入基本同步，说明计提比率保持稳定，这本身是正面信号。但绝对规模已相当于全年净利润的 1.11 倍，动力电池质量保证类预计负债的计提率若变动 1 个百分点，对应约 42 亿元利润影响，接近净利润的 5.5%。递延所得税资产 281.70 亿元（+16.80%）与之同向增长，也印证大量减值与预计负债尚未在税务上抵扣。本期该科目本身未见异常，但属于必须持续监控的利润敏感项。",
+      "counterpoint": "计提比率两年稳定在 20% 附近，没有通过调节计提率平滑利润的迹象；本条属于结构性敏感点提示，而非已发生的问题。",
+      "confidence": "medium"
+    },
+    {
+      "id": "R-08",
+      "category": "会计政策与估计",
+      "severity": "low",
+      "claim": "信用减值损失计提力度在应收账款增长 19% 的同时下降过半，占应收账款比例由 1.36% 降至 0.55%。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "credit_impairment_loss",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": -418585000.0,
+          "unit": "元",
+          "page": 117
+        },
+        {
+          "kind": "item",
+          "std_key": "credit_impairment_loss",
+          "statement": "income_statement",
+          "period": "2024",
+          "value": -872526000.0,
+          "unit": "元",
+          "page": 117
+        },
+        {
+          "kind": "derived",
+          "metric": "信用减值损失占应收账款",
+          "formula": "-credit_impairment_loss / accounts_receivable * 100",
+          "period": "2025",
+          "value": 0.55,
+          "unit": "%"
+        },
+        {
+          "kind": "derived",
+          "metric": "信用减值损失占应收账款",
+          "formula": "-credit_impairment_loss / accounts_receivable * 100",
+          "period": "2024",
+          "value": 1.36,
+          "unit": "%"
+        }
+      ],
+      "reasoning": "信用减值损失由 8.73 亿元降至 4.19 亿元（计提减少 52.0%），而应收账款余额同期增长 19.13%。计提率减半可能来自账龄结构改善或客户信用等级提升，也可能来自坏账准备计提政策放松，两者对利润的含义完全不同。金额绝对值不大（4.19 亿元仅占利润总额 0.47%），故列为低等级，但需要在附注中核对账龄与预期信用损失率是否调整。",
+      "counterpoint": "计提减少的绝对金额仅 4.54 亿元，对利润影响极小；且广义应收周转天数同期改善 14.3 天，账龄结构确实可能好转。",
+      "confidence": "medium",
+      "related": [
+        "R-06"
+      ]
+    },
+    {
+      "id": "R-09",
+      "category": "杠杆与流动性",
+      "severity": "low",
+      "claim": "交易性金融资产激增 313% 至 589.94 亿元，资金从存款转向以公允价值计量的资产，增加了利润的市价波动敞口。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "trading_financial_assets",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 58993528000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "trading_financial_assets",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 14282253000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "cash_paid_for_investments",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 57533827000.0,
+          "unit": "元",
+          "page": 120
+        },
+        {
+          "kind": "item",
+          "std_key": "fair_value_change_income",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 974079000.0,
+          "unit": "元",
+          "page": 116
+        }
+      ],
+      "reasoning": "交易性金融资产由 142.82 亿元增至 589.94 亿元（+313.05%），现金流量表“投资支付的现金”575.34 亿元（+159.52%）与之呼应，说明公司把大量闲置资金配置为理财或其他以公允价值计量的金融资产。本期公允价值变动收益 9.74 亿元（上年 6.64 亿元），占利润总额 1.09%，敞口目前不大，但基数扩大 3 倍后，市价波动对利润的潜在影响同步放大。",
+      "counterpoint": "在净现金 2728.50 亿元的背景下提升资金收益是合理的财务管理行为，且此类资产流动性通常较高，不构成偿付风险。",
+      "confidence": "high"
+    },
+    {
+      "id": "R-10",
+      "category": "杠杆与流动性",
+      "severity": "info",
+      "claim": "资产负债率由 65.24% 降至 61.94%，但改善主要由 448.14 亿元股权融资驱动，而非内生去杠杆；有息负债与净现金显示偿债风险很低。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "cash_from_investors",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 44813984000.0,
+          "unit": "元",
+          "page": 120
+        },
+        {
+          "kind": "item",
+          "std_key": "cash_from_minority_investors",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 6094575000.0,
+          "unit": "元",
+          "page": 120
+        },
+        {
+          "kind": "item",
+          "std_key": "capital_reserve",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 156248214000.0,
+          "unit": "元",
+          "page": 113
+        },
+        {
+          "kind": "item",
+          "std_key": "capital_reserve",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 116756136000.0,
+          "unit": "元",
+          "page": 113
+        },
+        {
+          "kind": "derived",
+          "metric": "资产负债率",
+          "formula": "total_liabilities / total_assets * 100",
+          "period": "2025",
+          "value": 61.94,
+          "unit": "%"
+        },
+        {
+          "kind": "derived",
+          "metric": "资产负债率",
+          "formula": "total_liabilities / total_assets * 100",
+          "period": "2024",
+          "value": 65.24,
+          "unit": "%"
+        },
+        {
+          "kind": "derived",
+          "metric": "净现金",
+          "formula": "cash_and_equivalents + trading_financial_assets - short_term_borrowings - non_current_liabilities_due_within_one_year - long_term_borrowings - bonds_payable - lease_liabilities",
+          "period": "2025",
+          "value": 272849967000,
+          "unit": "元"
+        },
+        {
+          "kind": "derived",
+          "metric": "净现金",
+          "formula": "cash_and_equivalents + trading_financial_assets - short_term_borrowings - non_current_liabilities_due_within_one_year - long_term_borrowings - bonds_payable - lease_liabilities",
+          "period": "2024",
+          "value": 181392654000,
+          "unit": "元"
+        }
+      ],
+      "reasoning": "吸收投资收到的现金 448.14 亿元（上年仅 25.60 亿元），其中子公司吸收少数股东投资 60.95 亿元，母公司层面约 387.19 亿元；资本公积同期增加 394.92 亿元，两者相互印证本期发生了大额股权融资。资产负债率下降 3.30 个百分点应主要归因于此，而非负债压缩。同时有息负债（短期借款+一年内到期非流动负债+长期借款+应付债券+租赁负债）由 1364.02 亿元降至 1196.56 亿元（-12.28%），净现金由 1813.93 亿元增至 2728.50 亿元，流动比率 1.60、速动比率 1.36，偿债能力充裕。需注意负债结构中应付票据与应付账款合计 2636.06 亿元，占负债合计 43.66%，即负债主体是经营性占款而非金融负债。",
+      "counterpoint": "股权融资带来的杠杆改善同样是真实的财务实力提升，只是不能解读为经营性现金偿债的结果；本条列为 info 是为了避免把外部注资误读为内生改善。",
+      "confidence": "high",
+      "related": [
+        "R-02"
+      ]
+    },
+    {
+      "id": "R-11",
+      "category": "集中度",
+      "severity": "low",
+      "claim": "少数股东权益占比 9.14% 持续高于少数股东损益占比 5.97%，合资与参股产能项目的盈利能力低于整体，且长期股权投资与权益法收益体量较大，集团结构复杂度上升。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "minority_interests",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 33918577000.0,
+          "unit": "元",
+          "page": 113
+        },
+        {
+          "kind": "item",
+          "std_key": "minority_interest_income",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 4585027000.0,
+          "unit": "元",
+          "page": 117
+        },
+        {
+          "kind": "item",
+          "std_key": "long_term_equity_investments",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 64884321000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "derived",
+          "metric": "少数股东损益占净利润",
+          "formula": "minority_interest_income / net_profit * 100",
+          "period": "2025",
+          "value": 5.97,
+          "unit": "%"
+        },
+        {
+          "kind": "derived",
+          "metric": "少数股东权益占所有者权益",
+          "formula": "minority_interests / total_equity * 100",
+          "period": "2025",
+          "value": 9.14,
+          "unit": "%"
+        },
+        {
+          "kind": "derived",
+          "metric": "少数股东损益占净利润",
+          "formula": "minority_interest_income / net_profit * 100",
+          "period": "2024",
+          "value": 6.04,
+          "unit": "%"
+        },
+        {
+          "kind": "derived",
+          "metric": "少数股东权益占所有者权益",
+          "formula": "minority_interests / total_equity * 100",
+          "period": "2024",
+          "value": 9.7,
+          "unit": "%"
+        }
+      ],
+      "reasoning": "少数股东权益 339.19 亿元（+27.87%）占所有者权益 9.14%，但少数股东损益 45.85 亿元仅占净利润 5.97%，两者缺口 3.17 个百分点，上年为 3.66 个百分点，说明有少数股东参与的子公司资产回报低于集团整体，与合资产能项目处于投产爬坡期的特征一致（本期子公司吸收少数股东投资 60.95 亿元，为上年 19.60 亿元的 3.1 倍）。另有长期股权投资 648.84 亿元（+18.42%）在表外以权益法贡献 73.53 亿元收益。这两块共同意味着相当比例的产能与收益通过合资/参股结构实现，对手方集中度与关联交易情况无法从三张合并报表判断。",
+      "counterpoint": "缺口两年稳定且在收窄，未见恶化；权益法收益本期同比接近翻倍（37.43 → 73.53 亿元），参股主体盈利能力实际在改善。",
+      "confidence": "medium",
+      "related": [
+        "R-03"
       ]
     }
   ],
-  "strengths": [
+  "cross_checks": [
     {
-      "id": "S1",
-      "level": "high",
-      "topic": "营收增长伴随应收增速回落，话语权改善",
-      "evidence_refs": [
-        "income.revenue(2024)",
-        "income.revenue(2025)",
-        "balance.accounts_receivable(2024)",
-        "balance.accounts_receivable(2025)",
-        "balance.receivables_financing(2024)",
-        "balance.receivables_financing(2025)"
+      "id": "X-01",
+      "category": "勾稽验证",
+      "severity": "medium",
+      "claim": "净利润与经营现金流的 564.34 亿元差额可由营运资本变动与非现金减值解释，方向与量级吻合，但因折旧摊销不在三表内无法完全闭合。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "net_profit",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 76786309000.0,
+          "unit": "元",
+          "page": 117
+        },
+        {
+          "kind": "item",
+          "std_key": "net_cash_from_operating",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 133219982000.0,
+          "unit": "元",
+          "page": 120
+        },
+        {
+          "kind": "item",
+          "std_key": "asset_impairment_loss",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": -8660164000.0,
+          "unit": "元",
+          "page": 117
+        },
+        {
+          "kind": "item",
+          "std_key": "credit_impairment_loss",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": -418585000.0,
+          "unit": "元",
+          "page": 117
+        },
+        {
+          "kind": "derived",
+          "metric": "经营现金流对净利润倍数",
+          "formula": "net_cash_from_operating / net_profit",
+          "period": "2025",
+          "value": 1.73,
+          "unit": "倍"
+        },
+        {
+          "kind": "derived",
+          "metric": "经营现金流对净利润倍数",
+          "formula": "net_cash_from_operating / net_profit",
+          "period": "2024",
+          "value": 1.8,
+          "unit": "倍"
+        }
       ],
-      "explanation": "2025年营收增长17%，而应收账款+应收款项融资合计仅增长1.8%，增速远低于营收，说明对下游客户议价能力提升，回款质量改善。"
+      "reasoning": "净利润 767.86 亿元 → 经营现金流 1332.20 亿元，差额 +564.34 亿元。可解释部分：非现金减值回加 90.79 亿元（资产减值 86.60 + 信用减值 4.19），营运资本净贡献约 +604 亿元（经营性负债增加约 1068.66 亿元，经营性资产净占用约 464.18 亿元），另需扣除计入投资活动的投资收益 79.71 亿元。三项合计已略超差额，剩余缺口由折旧摊销（正向）与其他非现金项共同构成，但折旧摊销金额位于现金流量表补充资料，不在本次解析的三张主表内，故无法做到分毫闭合。结论：勾稽方向一致，无异常迹象，倍数由 1.80 略降至 1.73。",
+      "confidence": "high",
+      "related": [
+        "R-02"
+      ]
     },
     {
-      "id": "S2",
-      "level": "high",
-      "topic": "净利润现金含量极高，盈利质量扎实",
-      "evidence_refs": [
-        "income.net_profit_attr(2024)",
-        "income.net_profit_attr(2025)",
-        "cashflow.cfo(2024)",
-        "cashflow.cfo(2025)"
+      "id": "X-02",
+      "category": "勾稽验证",
+      "severity": "low",
+      "claim": "营业收入 +17.04% 与应收账款 +19.13% 基本匹配，应收账款周转天数仅上升 1.16 天，未见收入通过放宽信用政策堆积的迹象。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "total_operating_revenue",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 423701834000.0,
+          "unit": "元",
+          "page": 116
+        },
+        {
+          "kind": "item",
+          "std_key": "total_operating_revenue",
+          "statement": "income_statement",
+          "period": "2024",
+          "value": 362012554000.0,
+          "unit": "元",
+          "page": 116
+        },
+        {
+          "kind": "item",
+          "std_key": "accounts_receivable",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 76403264000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "accounts_receivable",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 64135510000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "derived",
+          "metric": "应收账款周转天数",
+          "formula": "accounts_receivable / total_operating_revenue * 365",
+          "period": "2025",
+          "value": 65.82,
+          "unit": "天"
+        },
+        {
+          "kind": "derived",
+          "metric": "应收账款周转天数",
+          "formula": "accounts_receivable / total_operating_revenue * 365",
+          "period": "2024",
+          "value": 64.66,
+          "unit": "天"
+        }
       ],
-      "explanation": "2024-2025年经营活动现金流净额分别为970亿、1332亿，对应净现比（CFO/归母净利润）分别为1.91、1.85，连续两年均远高于1.0，说明净利润转化为现金的能力很强，纸面利润少。"
+      "reasoning": "应收账款增速 19.13% 仅比收入增速 17.04% 快 2.09 个百分点，周转天数 64.66 → 65.82 天，差异在正常波动范围内，收入增长有对应的回款节奏支撑。需要与 R-06 合并阅读：把应收票据与应收款项融资计入后，广义应收仅增 2.90%，出现反向背离，说明结算结构发生了变化，这才是本组勾稽真正需要追查的地方。",
+      "confidence": "high",
+      "related": [
+        "R-06"
+      ]
     },
     {
-      "id": "S3",
-      "level": "high",
-      "topic": "ROE持续提升，净利率驱动盈利能力增强",
-      "evidence_refs": [
-        "income.net_profit_attr(2024)",
-        "income.net_profit_attr(2025)",
-        "balance.equity_parent(2024)",
-        "balance.equity_parent(2025)",
-        "income.revenue(2024)",
-        "income.revenue(2025)",
-        "balance.total_assets(2024)",
-        "balance.total_assets(2025)"
+      "id": "X-03",
+      "category": "勾稽验证",
+      "severity": "high",
+      "claim": "存货 +57.98% 与营业成本 +14.21% 严重背离，倍数达 4.1 倍，是三表勾稽中最异常的一组。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "inventories",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 94526239000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "inventories",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 59835533000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "operating_cost",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 312383297000.0,
+          "unit": "元",
+          "page": 116
+        },
+        {
+          "kind": "item",
+          "std_key": "operating_cost",
+          "statement": "income_statement",
+          "period": "2024",
+          "value": 273518959000.0,
+          "unit": "元",
+          "page": 116
+        },
+        {
+          "kind": "item",
+          "std_key": "contract_liabilities",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 49233377000.0,
+          "unit": "元",
+          "page": 112
+        },
+        {
+          "kind": "item",
+          "std_key": "contract_liabilities",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 27834446000.0,
+          "unit": "元",
+          "page": 112
+        }
       ],
-      "explanation": "期末ROE从2024年约20.5%提升至2025年约21.4%，仍处于上行通道；净利率从14.0%提升至17.0%，是ROE提升的主要驱动力，资产周转率因资产端快速扩张略有下滑，权益乘数基本稳定，盈利能力随规模效应持续改善。"
+      "reasoning": "存货 598.36 → 945.26 亿元（+57.98%），营业成本 2735.19 → 3123.83 亿元（+14.21%）。若备货是为了下一期的销售，则本期末存货应大致对应下一期的成本增速；4.1 倍的背离意味着要么在为远超 2025 年增速的 2026 年出货做准备，要么存在滞销或原材料囤积。支持前者的证据是合同负债同期 +76.88%（278.34 → 492.33 亿元），预收款增速甚至高于存货；支持后者的证据是资产减值损失连续两年 80 亿元以上。三表内的证据同时指向两个方向，无法单靠合并报表定论，必须结合存货构成与跌价准备明细判断。",
+      "confidence": "high",
+      "related": [
+        "R-01"
+      ]
     },
     {
-      "id": "S4",
-      "level": "medium",
-      "topic": "有息负债占比低，财务安全边际充足",
-      "evidence_refs": [
-        "balance.short_term_borrow(2025)",
-        "balance.long_term_borrow(2025)",
-        "balance.bonds_payable(2025)",
-        "balance.total_assets(2025)"
+      "id": "X-04",
+      "category": "勾稽验证",
+      "severity": "low",
+      "claim": "销售商品、提供劳务收到的现金为营业收入的 112.77%，收入有充分的现金支撑，但比率同比下降 2.56 个百分点。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "cash_from_sales",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 477796524000.0,
+          "unit": "元",
+          "page": 119
+        },
+        {
+          "kind": "item",
+          "std_key": "cash_from_sales",
+          "statement": "cash_flow",
+          "period": "2024",
+          "value": 417525378000.0,
+          "unit": "元",
+          "page": 119
+        },
+        {
+          "kind": "derived",
+          "metric": "销售收现比",
+          "formula": "cash_from_sales / total_operating_revenue * 100",
+          "period": "2025",
+          "value": 112.77,
+          "unit": "%"
+        },
+        {
+          "kind": "derived",
+          "metric": "销售收现比",
+          "formula": "cash_from_sales / total_operating_revenue * 100",
+          "period": "2024",
+          "value": 115.33,
+          "unit": "%"
+        }
       ],
-      "explanation": "2025年末有息负债合计约946亿元，占总资产比例仅约9.7%，资产负债率62%主要为经营性负债，利息压力小，财务政策偏稳健，抗周期能力强。"
+      "reasoning": "销售商品、提供劳务收到的现金 4777.97 亿元对营业收入 4237.02 亿元的比率为 112.77%，高于 100% 主要因为收现含增值税而收入不含税，属正常。上年为 115.33%，下降 2.56 个百分点，与应收账款周转天数微升 1.16 天方向一致，幅度温和，不构成收入质量问题。",
+      "confidence": "high"
     },
     {
-      "id": "S5",
-      "level": "medium",
-      "topic": "经营现金流足以覆盖资本开支，自由现金流为正",
-      "evidence_refs": [
-        "cashflow.cfo(2025)",
-        "cashflow.cash_paid_invest(2025)"
+      "id": "X-05",
+      "category": "勾稽验证",
+      "severity": "medium",
+      "claim": "购买商品、接受劳务支付的现金对营业成本的比率由 104.36% 降至 96.16%，付现比下降 8.20 个百分点，与应付票据激增 53.33% 相互印证上游占款扩张。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "cash_paid_for_goods",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 300381833000.0,
+          "unit": "元",
+          "page": 120
+        },
+        {
+          "kind": "item",
+          "std_key": "cash_paid_for_goods",
+          "statement": "cash_flow",
+          "period": "2024",
+          "value": 285455632000.0,
+          "unit": "元",
+          "page": 120
+        },
+        {
+          "kind": "item",
+          "std_key": "notes_payable",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 103276999000.0,
+          "unit": "元",
+          "page": 112
+        },
+        {
+          "kind": "item",
+          "std_key": "notes_payable",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 67356323000.0,
+          "unit": "元",
+          "page": 112
+        },
+        {
+          "kind": "derived",
+          "metric": "采购付现比",
+          "formula": "cash_paid_for_goods / operating_cost * 100",
+          "period": "2025",
+          "value": 96.16,
+          "unit": "%"
+        },
+        {
+          "kind": "derived",
+          "metric": "采购付现比",
+          "formula": "cash_paid_for_goods / operating_cost * 100",
+          "period": "2024",
+          "value": 104.36,
+          "unit": "%"
+        }
       ],
-      "explanation": "2025年经营现金流净额1332亿元，资本开支423亿元，自由现金流约909亿元，仍保持大额正向，扩张不依赖外部股权融资，对股东回报有支撑。"
+      "reasoning": "购买商品、接受劳务支付的现金 3003.82 亿元，仅为营业成本 3123.83 亿元的 96.16%，而上年该比率为 104.36%。在存货大幅增加 346.91 亿元（本应额外消耗采购现金）的同时付现比反而下降，只能由应付类科目扩张解释：应付票据 +359.21 亿元、应付账款 +293.52 亿元。这是 R-02 的独立交叉证据——两张不同报表（现金流量表的付现口径与资产负债表的应付余额）指向同一结论。",
+      "confidence": "high",
+      "related": [
+        "R-02"
+      ]
+    },
+    {
+      "id": "X-06",
+      "category": "勾稽验证",
+      "severity": "medium",
+      "claim": "现金流量表期末现金及现金等价物 2999.30 亿元与资产负债表货币资金 3335.13 亿元不等，差额 335.83 亿元两年稳定，属受限资金口径差异。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "cash_at_end",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 299929741000.0,
+          "unit": "元",
+          "page": 121
+        },
+        {
+          "kind": "item",
+          "std_key": "cash_and_equivalents",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 333512927000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "item",
+          "std_key": "cash_at_beginning",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 270159734000.0,
+          "unit": "元",
+          "page": 121
+        },
+        {
+          "kind": "item",
+          "std_key": "cash_and_equivalents",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 303511993000.0,
+          "unit": "元",
+          "page": 111
+        },
+        {
+          "kind": "derived",
+          "metric": "货币资金与现金等价物差额占货币资金",
+          "formula": "(cash_and_equivalents - cash_at_end) / cash_and_equivalents * 100",
+          "period": "2025",
+          "value": 10.07,
+          "unit": "%"
+        }
+      ],
+      "reasoning": "现金流量表期初现金 2701.60 亿元也与上年末货币资金 3035.12 亿元存在 333.52 亿元差额，即差额在两个时点上高度一致（335.83 与 333.52 亿元），排除了记账错误的可能，指向稳定存在的受限资金。同时可验证现金流量表自身闭合：期初 2701.60 + 净增加 297.70 = 期末 2999.30 亿元，与解析层 CF-05 勾稽 pass 一致。",
+      "confidence": "high",
+      "related": [
+        "R-05"
+      ]
+    },
+    {
+      "id": "X-07",
+      "category": "勾稽验证",
+      "severity": "low",
+      "claim": "其他综合收益由上年 -16.88 亿元转为 +72.20 亿元，而汇率变动对现金的影响为 -26.65 亿元，两者方向相反，反映外币资产与外币现金的敞口结构不同。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "other_comprehensive_income_after_tax",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 7220215000.0,
+          "unit": "元",
+          "page": 117
+        },
+        {
+          "kind": "item",
+          "std_key": "other_comprehensive_income_after_tax",
+          "statement": "income_statement",
+          "period": "2024",
+          "value": -1687613000.0,
+          "unit": "元",
+          "page": 117
+        },
+        {
+          "kind": "item",
+          "std_key": "effect_of_fx_on_cash",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": -2664640000.0,
+          "unit": "元",
+          "page": 121
+        },
+        {
+          "kind": "item",
+          "std_key": "other_comprehensive_income",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 6454423000.0,
+          "unit": "元",
+          "page": 113
+        },
+        {
+          "kind": "item",
+          "std_key": "other_comprehensive_income",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": -348637000.0,
+          "unit": "元",
+          "page": 113
+        }
+      ],
+      "reasoning": "其他综合收益税后净额 +72.20 亿元使综合收益总额 840.07 亿元高于净利润 767.86 亿元；资产负债表其他综合收益累计额由 -3.49 亿元转为 +64.54 亿元，两者变动方向一致，勾稽成立。但现金流量表“汇率变动对现金及现金等价物的影响”为 -26.65 亿元（上年 -15.97 亿元），即外币现金折算是亏损的，而整体其他综合收益（含外币财务报表折算差额与权益工具公允价值变动）为正。这说明正向贡献主要来自非现金类外币资产或权益工具估值，而外币现金本身承受了汇兑损失。金额均不大，列为低等级。",
+      "confidence": "medium"
+    },
+    {
+      "id": "X-08",
+      "category": "勾稽验证",
+      "severity": "info",
+      "claim": "分配股利、利润或偿付利息支付的现金 349.23 亿元，占净利润 45.48%；期初应付股利 54.00 亿元已在本期清零，与派现流出勾稽一致。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "dividends_and_interest_paid",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 34923036000.0,
+          "unit": "元",
+          "page": 121
+        },
+        {
+          "kind": "item",
+          "std_key": "dividends_paid_to_minority",
+          "statement": "cash_flow",
+          "period": "2025",
+          "value": 2302326000.0,
+          "unit": "元",
+          "page": 121
+        },
+        {
+          "kind": "item",
+          "std_key": "dividends_payable",
+          "statement": "balance_sheet",
+          "period": "2024-12-31",
+          "value": 5400161000.0,
+          "unit": "元",
+          "page": 112
+        },
+        {
+          "kind": "item",
+          "std_key": "interest_expense",
+          "statement": "income_statement",
+          "period": "2025",
+          "value": 2734017000.0,
+          "unit": "元",
+          "page": 116
+        },
+        {
+          "kind": "derived",
+          "metric": "派现与付息占净利润",
+          "formula": "dividends_and_interest_paid / net_profit * 100",
+          "period": "2025",
+          "value": 45.48,
+          "unit": "%"
+        }
+      ],
+      "reasoning": "分配股利、利润或偿付利息支付的现金 349.23 亿元，扣除利息费用 27.34 亿元后约 322 亿元为股利，其中支付给少数股东 23.02 亿元。资产负债表应付股利由上年末 54.00 亿元降为无余额，与本期实际支付勾稽一致。派现规模仅占净利润 45.48%、占自由现金流 38.43%，在大额资本开支与股权融资并行的年份仍维持了较高分红强度。",
+      "confidence": "high"
+    },
+    {
+      "id": "X-09",
+      "category": "勾稽验证",
+      "severity": "info",
+      "claim": "本轮分析的数据基础已通过解析层 32 条会计恒等式全部校验，包含资产=负债+所有者权益在两个期间的零差额。",
+      "evidence": [
+        {
+          "kind": "item",
+          "std_key": "total_assets",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 974827544000.0,
+          "unit": "元",
+          "page": 112
+        },
+        {
+          "kind": "item",
+          "std_key": "total_liabilities",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 603801220000.0,
+          "unit": "元",
+          "page": 113
+        },
+        {
+          "kind": "item",
+          "std_key": "total_equity",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 371026324000.0,
+          "unit": "元",
+          "page": 113
+        },
+        {
+          "kind": "item",
+          "std_key": "total_liabilities_and_equity",
+          "statement": "balance_sheet",
+          "period": "2025-12-31",
+          "value": 974827544000.0,
+          "unit": "元",
+          "page": 113
+        },
+        {
+          "kind": "derived",
+          "metric": "资产减负债与权益之和",
+          "formula": "total_assets - total_liabilities - total_equity",
+          "period": "2025",
+          "value": 0,
+          "unit": "元"
+        }
+      ],
+      "reasoning": "parsed_300750.json 的 checks_summary 为 pass=32、warn=0、fail=0、skipped=0，涵盖资产负债表 5 条、利润表 6 条、现金流量表 5 条，每条覆盖两个期间。资产总计 9748.28 亿元 = 负债合计 6038.01 + 所有者权益合计 3710.26 亿元，差额 0；负债和所有者权益总计与资产总计亦完全相等。最大偏差出现在若干合计项上，为 1000 元级别，源于年报以千元为单位印刷的四舍五入。这意味着上述所有比率分析建立在内部一致的数据之上，而非抽取错位的结果。",
+      "confidence": "high"
     }
   ],
-  "kpi_view": {
-    "roe_trend": "ROE从20.5%小幅上行至21.4%，净利率抬升驱动，整体稳健",
-    "cash_quality": "净现比连续两年高于1.8，现金质量优异",
-    "leverage": "总资产负债率平稳（62%），但有息负债占比低，财务风险低"
+  "conclusion": {
+    "rating": "财务实力稳健，两项高关注事项需持续跟踪",
+    "rationale": "资产负债表与现金流层面很强：净现金 2728.50 亿元、自由现金流 908.75 亿元、资产负债率降至 61.94%、流动比率 1.60，有息负债同比下降 12.28%，偿债风险很低；经营层面净利润 +42.18%、经营现金流 +37.35%、毛利率提升 1.82 个百分点至 26.27%，增长与盈利同步改善。风险集中在两处结构性问题：一是存货增速（+57.98%）是营业成本增速（+14.21%）的 4.1 倍、周转天数恶化 30.6 天，在资产减值损失连续两年超 80 亿元的背景下放大了跌价风险；二是经营现金流对净利润 1.73 倍的超额部分主要由上游占款扩张贡献（应付周期延长 43.3 天至 308 天，现金循环周期 -131.7 天），这一来源不可无限延续。此外约 29.6% 的税前利润来自政府补助、权益法收益与净利息收入，资产负债率的改善主要来自 448.14 亿元股权融资而非内生去杠杆，两者都提示“表观改善”与“经营内生改善”需要区分。综合判断：短期偿付与流动性无虞，需跟踪的是存货去化与营运资本模式的可持续性。",
+    "key_monitorables": [
+      "存货周转天数能否从 110.45 天回落，以及存货跌价准备计提是否随规模同步上升",
+      "应付周期是否继续延长（已达 308 天）；一旦停止延长，经营现金流增速将回落至接近利润增速",
+      "非核心利润占税前利润比重（当前 29.61%）中政府补助部分的政策稳定性",
+      "固定资产周转率（3.22 → 2.89）能否随产能爬坡回升，以及转固后的折旧对毛利率的侵蚀",
+      "货币资金中受限部分（当前差额 335.83 亿元，占 10.07%）的构成与变动",
+      "预计负债计提率（占营业收入 20.14%）是否发生会计估计变更",
+      "应收款项融资下降是否伴随保理或证券化终止确认"
+    ],
+    "disclaimer": "本研判仅基于单一信息源（宁德时代 2025 年年度报告的三张合并报表，2025 与 2024 两个期间），未使用附注、管理层讨论、同业数据或市场价格信息。所有周转天数以期末余额而非平均余额计算。数值一律以年报原文为准。本文件为财务分析练习，不构成投资建议。"
   },
-  "figure_captions": {
-    "fig_revenue_trend": "宁德时代2024-2025年营收与归母净利润趋势",
-    "fig_margin_trend": "毛利率、净利率、ROE变化趋势",
-    "fig_cash_vs_profit": "经营现金流与归母净利润对比",
-    "fig_asset_structure": "2025年末资产结构占比"
-  },
-  "confidence": 0.92,
-  "unresolved_questions": []
+  "unresolved": [
+    {
+      "question": "前五名客户与前五名供应商的销售/采购占比各是多少，集中度是否上升？",
+      "why_it_matters": "本次研判在“集中度”维度只能给出间接证据（应收账款占收入 18.03%、少数股东权益与权益法投资规模），无法回答真正的客户与供应商集中度，而这对动力电池行业的议价能力与坏账风险判断是决定性的。",
+      "where_to_look": "年报“第三节 管理层讨论与分析”中的主要客户与供应商披露，以及附注“关联方及关联交易”“分部信息”。"
+    },
+    {
+      "question": "本期折旧与摊销金额是多少？",
+      "why_it_matters": "缺少折旧摊销无法完全闭合净利润与经营现金流的 564.34 亿元差额（X-01），也无法量化在建工程转固（固定资产 +30.03%）对未来毛利率的侵蚀幅度。",
+      "where_to_look": "现金流量表补充资料“将净利润调节为经营活动现金流量”，以及附注“固定资产”“使用权资产”。"
+    },
+    {
+      "question": "存货的构成（原材料/在产品/库存商品）与跌价准备计提明细如何？",
+      "why_it_matters": "存货 +57.98% 究竟是订单驱动备料还是滞销累积，三张主表给出的证据同时指向两个方向（合同负债 +76.88% 支持前者，资产减值损失连续超 80 亿元支持后者），只有构成与账龄能定论。",
+      "where_to_look": "附注“存货”明细表及“资产减值损失”明细。"
+    },
+    {
+      "question": "货币资金中受限资金的具体构成是什么（对应 335.83 亿元差额）？",
+      "why_it_matters": "该差额占货币资金 10.07%，影响真实可动用流动性口径；在应付票据高达 1032.77 亿元的情况下，需确认是否主要为票据保证金。",
+      "where_to_look": "附注“货币资金”中“使用受限的货币资金”说明。"
+    },
+    {
+      "question": "应收账款/应收票据是否存在保理、贴现或资产证券化的终止确认，规模多大？",
+      "why_it_matters": "广义应收仅增 2.90% 而收入增 17.04%，若改善来自出表而非回款，则周转天数的改善是口径造成的假象。利润表已出现“以摊余成本计量的金融资产终止确认收益”-0.38 亿元，证明存在此类行为但规模未知。",
+      "where_to_look": "附注“应收账款”“应收款项融资”及“金融资产转移”相关披露。"
+    },
+    {
+      "question": "本期趋势是多年趋势还是单年波动？行业同业的同口径指标如何？",
+      "why_it_matters": "data/ 下只有一份年报、可比期间只有 2 个，所有“恶化/改善”判断都是单年同比，无法区分周期性波动与趋势性变化，也没有同业基准来判断 110.45 天存货周转是否偏离行业常态。",
+      "where_to_look": "需补充 2021–2024 年年报以构建多年序列，以及可比公司（如比亚迪、亿纬锂能）同期年报。"
+    }
+  ]
 }

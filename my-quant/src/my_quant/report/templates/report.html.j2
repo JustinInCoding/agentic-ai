@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ parsed_meta.company }} {{ parsed_meta.report_year }} 年报投研报告</title>
+<style>
+  :root {
+    --ink: #17202a;
+    --ink-soft: #5b6875;
+    --line: #e2e6ea;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --accent: #1a5fb4;
+    --up: #c0392b;
+    --down: #1e7a4d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 96px; }
+  header.hero {
+    background: linear-gradient(135deg, #17314f 0%, #1a5fb4 100%);
+    color: #fff;
+    padding: 40px 0 32px;
+    margin-bottom: 28px;
+  }
+  header.hero .wrap { padding-bottom: 0; }
+  header.hero h1 { margin: 0 0 6px; font-size: 27px; letter-spacing: .5px; }
+  header.hero .sub { opacity: .85; font-size: 14px; }
+  .hero-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .fact {
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  nav.toc {
+    position: sticky; top: 0; z-index: 5;
+    background: rgba(255,255,255,.96);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+    backdrop-filter: blur(6px);
+  }
+  nav.toc .wrap { padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 18px; }
+  nav.toc a { color: var(--ink-soft); text-decoration: none; font-size: 13.5px; }
+  nav.toc a:hover { color: var(--accent); }
+  section { margin-bottom: 40px; }
+  h2 {
+    font-size: 20px; margin: 0 0 4px;
+    padding-bottom: 8px; border-bottom: 2px solid var(--ink);
+  }
+  h2 .count { font-size: 13px; font-weight: 400; color: var(--ink-soft); margin-left: 8px; }
+  .lead { color: var(--ink-soft); font-size: 13.5px; margin: 8px 0 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; padding: 20px 22px; margin-bottom: 16px;
+  }
+  .card.rating { border-left: 4px solid var(--accent); }
+  .finding { position: relative; }
+  .finding-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .fid {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px; color: var(--ink-soft);
+  }
+  .badge {
+    font-size: 12px; padding: 1px 9px; border-radius: 20px;
+    color: #fff; white-space: nowrap;
+  }
+  .sev-critical { background: #8e1b13; }
+  .sev-high     { background: #c0392b; }
+  .sev-medium   { background: #d97706; }
+  .sev-low      { background: #1a5fb4; }
+  .sev-info     { background: #6b7684; }
+  .tag {
+    font-size: 12px; padding: 1px 9px; border-radius: 20px;
+    background: #eef1f5; color: var(--ink-soft);
+  }
+  .claim { font-size: 16.5px; font-weight: 600; margin: 10px 0 14px; line-height: 1.6; }
+  .block-label {
+    font-size: 12px; letter-spacing: 1px; color: var(--ink-soft);
+    text-transform: uppercase; margin: 16px 0 6px;
+  }
+  .reasoning { margin: 0; }
+  .counterpoint {
+    margin: 0; padding: 12px 14px; background: #f4f7fb;
+    border-left: 3px solid #9fb4cc; border-radius: 0 4px 4px 0;
+    font-size: 14px; color: #2f3e4e;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { background: #f2f4f7; font-weight: 600; color: var(--ink-soft); font-size: 12.5px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.group-head td {
+    background: #eef1f5; font-weight: 600; font-size: 13px;
+  }
+  .num-up { color: var(--up); }
+  .num-down { color: var(--down); }
+  .num-na { color: #98a2ad; }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px; color: var(--ink-soft);
+  }
+  .kind { font-size: 11.5px; padding: 0 6px; border-radius: 3px; }
+  .kind-item { background: #e6efdc; color: #38612a; }
+  .kind-derived { background: #e5ecf6; color: #234a7d; }
+  .meta-foot {
+    margin-top: 12px; font-size: 12.5px; color: var(--ink-soft);
+    display: flex; gap: 16px; flex-wrap: wrap;
+  }
+  .meta-foot a { color: var(--accent); text-decoration: none; }
+  figure { margin: 0 0 22px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  figure img { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 13.5px; color: var(--ink-soft); margin-top: 10px; }
+  ul.monitor { margin: 8px 0 0; padding-left: 22px; }
+  ul.monitor li { margin-bottom: 6px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 12px; }
+  details > summary {
+    cursor: pointer; padding: 14px 18px; font-weight: 600; font-size: 14.5px;
+  }
+  details[open] > summary { border-bottom: 1px solid var(--line); }
+  .details-body { padding: 0 18px 18px; }
+  .details-body table { margin-top: 12px; }
+  .gate {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #e8f3ec; color: #1e5c3a; border: 1px solid #b9dcc6;
+    border-radius: 6px; padding: 8px 14px; font-size: 13.5px;
+  }
+  .disclaimer {
+    background: #fff8e6; border: 1px solid #f0dca8; border-radius: 8px;
+    padding: 18px 20px; font-size: 13.5px; color: #6b5416;
+  }
+  footer.tail {
+    border-top: 1px solid var(--line); padding-top: 16px;
+    font-size: 12.5px; color: var(--ink-soft);
+  }
+  @media print {
+    nav.toc { display: none; }
+    header.hero { background: #17314f; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .card, figure, details { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>{{ parsed_meta.company }}（{{ parsed_meta.code }}）{{ parsed_meta.report_year }} 年度报告 · 财务风险投研</h1>
+    <div class="sub">
+      分析人 {{ findings_meta.analyst }} · 研判日 {{ findings_meta.created_at }} · 单一信息源，非投资建议
+    </div>
+    <div class="hero-facts">
+      <span class="fact">风险结论 {{ risks | length }} 条</span>
+      <span class="fact">三表勾稽 {{ crosses | length }} 条</span>
+      <span class="fact">数据证据 {{ n_evidence }} 条</span>
+      <span class="fact">留白 {{ unresolved | length }} 项</span>
+      <span class="fact">恒等式自检 {{ checks_summary.pass }} 通过 / {{ checks_summary.fail }} 失败</span>
+      <span class="fact">比较期间 {{ years | join(" vs ") }}</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#overview">总体研判</a>
+    <a href="#risks">风险结论</a>
+    <a href="#crosses">三表勾稽</a>
+    <a href="#figures">图表</a>
+    <a href="#metrics">关键指标</a>
+    <a href="#unresolved">尚未回答</a>
+    <a href="#data">数据与自检</a>
+    <a href="#disclaimer">免责声明</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<section id="overview">
+  <h2>总体研判</h2>
+  <p class="lead">以下评级与理由由分析人手写于 <span class="mono">analysis/findings_{{ parsed_meta.code }}.json</span>，本页不生成任何结论文本。</p>
+  <div class="card rating">
+    <div class="claim">{{ conclusion.rating }}</div>
+    <p class="reasoning">{{ conclusion.rationale }}</p>
+    <div class="block-label">需持续跟踪</div>
+    <ul class="monitor">
+      {% for item in conclusion.key_monitorables %}
+      <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="card">
+    <div class="block-label">研判基础</div>
+    <p class="reasoning">{{ findings_meta.basis }}</p>
+    <div class="meta-foot">
+      {% for label, cls, n in severity_counts %}
+      <span><span class="badge {{ cls }}">{{ label }}</span> {{ n }} 条</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="risks">
+  <h2>风险结论<span class="count">{{ risks | length }} 条，每条均挂数据证据</span></h2>
+  {% for f in risks %}
+  <article class="card finding" id="{{ f.id }}">
+    <div class="finding-head">
+      <span class="fid">{{ f.id }}</span>
+      <span class="badge {{ f.severity_class }}">{{ f.severity_label }}</span>
+      <span class="tag">{{ f.category }}</span>
+      <span class="tag">置信度 {{ f.confidence_label }}</span>
+    </div>
+    <div class="claim">{{ f.claim }}</div>
+    <p class="reasoning">{{ f.reasoning }}</p>
+    {% if f.counterpoint %}
+    <div class="block-label">反面证据 / 需要说明的另一面</div>
+    <p class="counterpoint">{{ f.counterpoint }}</p>
+    {% endif %}
+    <div class="block-label">数据证据（{{ f.n_item }} 条报表原值 + {{ f.n_derived }} 条推导指标）</div>
+    <table>
+      <thead>
+        <tr>
+          <th>类型</th><th>科目 / 指标</th><th>来源或公式</th><th>期间</th>
+          <th class="num">数值</th><th class="num">页码</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in f.evidence %}
+        <tr>
+          <td><span class="kind kind-{{ e.kind }}">{{ "原值" if e.kind == "item" else "推导" }}</span></td>
+          <td>{{ e.label }}</td>
+          <td class="mono">{{ e.detail }}</td>
+          <td>{{ e.period }}</td>
+          <td class="num" title="{{ e.exact }}">{{ e.shown }}</td>
+          <td class="num">{{ "p" ~ e.page if e.page else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if f.related %}
+    <div class="meta-foot">
+      <span>关联：
+        {% for rid in f.related %}<a href="#{{ rid }}">{{ rid }}</a>{{ "、" if not loop.last }}{% endfor %}
+      </span>
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+
+<section id="crosses">
+  <h2>三表勾稽<span class="count">{{ crosses | length }} 条，验证三张报表是否互相自洽</span></h2>
+  {% for f in crosses %}
+  <article class="card finding" id="{{ f.id }}">
+    <div class="finding-head">
+      <span class="fid">{{ f.id }}</span>
+      <span class="badge {{ f.severity_class }}">{{ f.severity_label }}</span>
+      <span class="tag">{{ f.category }}</span>
+      <span class="tag">置信度 {{ f.confidence_label }}</span>
+    </div>
+    <div class="claim">{{ f.claim }}</div>
+    <p class="reasoning">{{ f.reasoning }}</p>
+    {% if f.counterpoint %}
+    <div class="block-label">反面证据 / 需要说明的另一面</div>
+    <p class="counterpoint">{{ f.counterpoint }}</p>
+    {% endif %}
+    <div class="block-label">数据证据（{{ f.n_item }} 条报表原值 + {{ f.n_derived }} 条推导指标）</div>
+    <table>
+      <thead>
+        <tr>
+          <th>类型</th><th>科目 / 指标</th><th>来源或公式</th><th>期间</th>
+          <th class="num">数值</th><th class="num">页码</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in f.evidence %}
+        <tr>
+          <td><span class="kind kind-{{ e.kind }}">{{ "原值" if e.kind == "item" else "推导" }}</span></td>
+          <td>{{ e.label }}</td>
+          <td class="mono">{{ e.detail }}</td>
+          <td>{{ e.period }}</td>
+          <td class="num" title="{{ e.exact }}">{{ e.shown }}</td>
+          <td class="num">{{ "p" ~ e.page if e.page else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if f.related %}
+    <div class="meta-foot">
+      <span>关联：
+        {% for rid in f.related %}<a href="#{{ rid }}">{{ rid }}</a>{{ "、" if not loop.last }}{% endfor %}
+      </span>
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+
+<section id="figures">
+  <h2>图表<span class="count">{{ figures | length }} 张，固定图表集，按序全量嵌入</span></h2>
+  <p class="lead">图表由 parsed 与指标层确定性生成，不随结论增删；图片已 base64 内嵌，本页可离线单文件保存。</p>
+  {% for fig in figures %}
+  <figure id="{{ fig.slug }}">
+    <img src="{{ fig.data_uri }}" alt="{{ fig.title }}">
+    <figcaption>图 {{ loop.index }} · {{ fig.title }}</figcaption>
+  </figure>
+  {% endfor %}
+</section>
+
+<section id="metrics">
+  <h2>关键指标<span class="count">确定性重算，缺任一输入即留白为「—」</span></h2>
+  <p class="lead">与研判中的推导证据共用同一套求值器（<span class="mono">my_quant.formula</span>），口径不会有差异。周转天数一律以期末余额计算。</p>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>指标</th>
+          <th class="num">{{ years[0] }}</th>
+          {% if years | length > 1 %}<th class="num">{{ years[1] }}</th>{% endif %}
+          <th class="num">变动</th>
+          <th>std_key</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for group in metric_groups %}
+        <tr class="group-head"><td colspan="5">{{ group.name }}</td></tr>
+        {% for row in group.rows %}
+        <tr>
+          <td>{{ row.label }}</td>
+          <td class="num">{{ row.current }}</td>
+          {% if years | length > 1 %}<td class="num">{{ row.previous }}</td>{% endif %}
+          <td class="num {{ row.delta_class }}">{{ row.delta }}</td>
+          <td class="mono">{{ row.key }}</td>
+        </tr>
+        {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="block-label">关键科目同比</div>
+    <table>
+      <thead>
+        <tr>
+          <th>科目</th>
+          <th class="num">{{ years[0] }}</th>
+          {% if years | length > 1 %}<th class="num">{{ years[1] }}</th>{% endif %}
+          <th class="num">同比</th>
+          <th>std_key</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in growth_rows %}
+        <tr>
+          <td>{{ row.label }}</td>
+          <td class="num">{{ row.current }}</td>
+          {% if years | length > 1 %}<td class="num">{{ row.previous }}</td>{% endif %}
+          <td class="num {{ row.growth_class }}">{{ row.growth }}</td>
+          <td class="mono">{{ row.key }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="unresolved">
+  <h2>尚未回答<span class="count">{{ unresolved | length }} 项，本次数据源覆盖不到</span></h2>
+  <p class="lead">这些缺口不做推测、不填默认值，只记录问题本身与下一步该去哪查。</p>
+  {% for u in unresolved %}
+  <div class="card">
+    <div class="claim">{{ u.question }}</div>
+    <div class="block-label">为什么重要</div>
+    <p class="reasoning">{{ u.why_it_matters }}</p>
+    <div class="block-label">该去哪查</div>
+    <p class="reasoning">{{ u.where_to_look }}</p>
+  </div>
+  {% endfor %}
+</section>
+
+<section id="data">
+  <h2>数据与自检<span class="count">可复现性凭证</span></h2>
+  <p class="lead">
+    <span class="gate">本报告已通过 L4 门禁：{{ n_evidence }} 条证据全部回指 parsed 命中，推导公式重算一致，parsed 哈希与研判声明相符。</span>
+  </p>
+  <div class="card">
+    <table>
+      <tbody>
+        <tr><th>源文件</th><td class="mono">{{ parsed_meta.source_pdf }}（{{ parsed_meta.source_page_count }} 页）</td></tr>
+        <tr><th>源文件 sha256</th><td class="mono">{{ parsed_meta.source_sha256 }}</td></tr>
+        <tr><th>parsed sha256</th><td class="mono">{{ findings_meta.parsed_sha256 }}</td></tr>
+        <tr><th>解析器版本</th><td class="mono">{{ parsed_meta.parser_version }} · 解析于 {{ parsed_meta.extracted_at }}</td></tr>
+        <tr><th>报表单位</th><td>原文 {{ anchors.balance_sheet.unit_raw }}，已统一换算为{{ parsed_meta.unit }}（每股收益除外）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="block-label">报表定位锚点（供肉眼复核是否串了母公司报表）</div>
+    <table>
+      <thead><tr><th>报表</th><th>年报中的标题原文</th><th class="num">起始页</th><th>原文单位</th></tr></thead>
+      <tbody>
+        {% for key, anchor in anchors.items() %}
+        <tr>
+          <td>{{ statement_labels[key] }}</td>
+          <td class="mono">{{ anchor.title_raw }}</td>
+          <td class="num">p{{ anchor.page }}</td>
+          <td>{{ anchor.unit_raw }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <details>
+    <summary>会计恒等式自检 · {{ checks | length }} 条（{{ checks_summary.pass }} pass / {{ checks_summary.warn }} warn / {{ checks_summary.fail }} fail）</summary>
+    <div class="details-body">
+      <table>
+        <thead>
+          <tr><th>规则</th><th>校验内容</th><th>期间</th><th class="num">应等于</th><th class="num">实际</th><th class="num">差额</th><th>结论</th></tr>
+        </thead>
+        <tbody>
+          {% for c in checks %}
+          <tr>
+            <td class="mono">{{ c.rule }}</td>
+            <td>{{ c.description }}</td>
+            <td>{{ c.period }}</td>
+            <td class="num">{{ "%.0f" | format(c.expected) if c.expected is not none else "—" }}</td>
+            <td class="num">{{ "%.0f" | format(c.actual) if c.actual is not none else "—" }}</td>
+            <td class="num">{{ "%.0f" | format(c.diff) if c.diff is not none else "—" }}</td>
+            <td>{{ c.status }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>未映射科目 · {{ unmapped | length }} 条（列出而不静默丢弃）</summary>
+    <div class="details-body">
+      <table>
+        <thead><tr><th>报表</th><th>科目原文</th><th class="num">页码</th><th>原因</th><th>有数值</th></tr></thead>
+        <tbody>
+          {% for u in unmapped %}
+          <tr>
+            <td>{{ statement_labels.get(u.get("statement"), u.get("statement", "—")) }}</td>
+            <td>{{ u.name_raw }}</td>
+            <td class="num">p{{ u.page }}</td>
+            <td class="mono">{{ u.get("reason", "—") }}</td>
+            <td>{{ "是" if u.has_value else "否" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  {% for st in statements %}
+  <details>
+    <summary>{{ st.label }} · {{ st.rows | length }} 个科目（{{ st.title_raw }}，p{{ st.page }}）</summary>
+    <div class="details-body">
+      <p class="lead">单位：{{ parsed_meta.unit }}（原文 {{ st.unit_raw }}）。空值显示为「—」，代表报表本身无数据，不是 0。</p>
+      <table>
+        <thead>
+          <tr>
+            <th>科目</th>
+            {% for period in st.periods %}<th class="num">{{ period }}</th>{% endfor %}
+            <th>std_key</th><th class="num">页码</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in st.rows %}
+          <tr>
+            <td>{{ row.name_raw }}</td>
+            {% for value in row.cells %}<td class="num">{{ value }}</td>{% endfor %}
+            <td class="mono">{{ row.std_key }}</td>
+            <td class="num">p{{ row.page }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% endfor %}
+</section>
+
+<section id="disclaimer">
+  <h2>免责声明</h2>
+  <div class="disclaimer">
+    {% if conclusion.disclaimer %}
+    <p style="margin-top:0">{{ conclusion.disclaimer }}</p>
+    {% endif %}
+    <p style="margin-bottom:0">
+      本页由确定性脚本汇编生成，不含任何自动生成的判断文本：所有结论、理由与反面证据均逐字来自分析人手写的
+      <span class="mono">analysis/findings_{{ parsed_meta.code }}.json</span>；所有数字来自
+      <span class="mono">data/parsed/parsed_{{ parsed_meta.code }}.json</span> 或对其的确定性重算。
+      数据源仅为上述单一份年度报告，无历史序列与同业可比数据，任何趋势与同业判断均不在本报告能力范围内。
+      本报告不构成投资建议，数值以年报原文为准。
+    </p>
+  </div>
+</section>
+
+<footer class="tail">
+  生成于 {{ generated_at }} · my_quant L6 汇编层 · 报表单位统一为{{ parsed_meta.unit }}
+</footer>
+
+</div>
+</body>
+</html>
